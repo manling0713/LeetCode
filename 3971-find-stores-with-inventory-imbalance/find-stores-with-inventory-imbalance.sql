@@ -1,31 +1,55 @@
 # Write your MySQL query statement below
--- GROUP BY store_id
--- HAVING COUNT(product_name) >= 3
--- INNER JOIN inventory 
--- ON store_id AND <> product_name
--- i1.price = MAX(price) GROUP BY store_id
--- ROUND(i2.price / i1.price, 2)
-WITH store_info AS(
+WITH valid_invent AS(
     SELECT store_id
-        , MAX(price) AS max_price
-        , MIN(price) AS min_price
     FROM inventory
     GROUP BY store_id
     HAVING COUNT(product_name) >= 3
+), exp_prod AS(
+    SELECT store_id
+        , product_name 
+        , quantity
+        , price
+        , RANK() OVER(PARTITION BY store_id ORDER BY price DESC) AS exp_rank
+    FROM inventory
+    WHERE store_id IN (SELECT * FROM valid_invent)
+), cheap_prod AS(
+    SELECT store_id
+        , product_name
+        , quantity
+        , price
+        , RANK() OVER(PARTITION BY store_id ORDER BY price) AS cheap_rank
+    FROM inventory
+    WHERE store_id IN (SELECT * FROM valid_invent)
+), exp_rank_table AS (
+    SELECT store_id
+        , product_name AS most_exp_product
+        , quantity
+        , price
+    FROM exp_prod
+    WHERE exp_rank = 1
+), cheap_rank_table AS (
+    SELECT store_id
+        , product_name AS cheapest_product 
+        , quantity
+    FROM cheap_prod
+    WHERE cheap_rank = 1
 )
 
-SELECT si.store_id
+SELECT s.store_id
     , store_name
     , location
-    , i1.product_name AS most_exp_product
-    , i2.product_name AS cheapest_product
-    , ROUND(i2.quantity / i1.quantity, 2) AS imbalance_ratio
-FROM store_info si
-LEFT JOIN inventory i1
-ON si.store_id = i1.store_id AND si.max_price = i1.price
-LEFT JOIN inventory i2
-ON si.store_id = i2.store_id AND si.min_price = i2.price
+    , most_exp_product
+    , cheapest_product
+    , ROUND(c.quantity/e.quantity, 2) AS imbalance_ratio
+FROM exp_rank_table e
+INNER JOIN cheap_rank_table c
+ON e.store_id = c.store_id
+    AND e.quantity < c.quantity
 LEFT JOIN stores s
-ON si.store_id = s.store_id
-WHERE i1.quantity < i2.quantity
-ORDER BY imbalance_ratio DESC, store_name;
+ON s.store_id = e.store_id
+ORDER BY imbalance_ratio DESC, store_name
+
+
+
+
+
