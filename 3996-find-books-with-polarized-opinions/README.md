@@ -1,4 +1,4 @@
-<h2><a href="https://leetcode.com/problems/find-books-with-polarized-opinions">Find Books with Polarized Opinions</a></h2> <img src='https://img.shields.io/badge/Difficulty-Easy-brightgreen' alt='Difficulty: Easy' /><hr><p>Table: <code>books</code></p>
+<h2><a href="https://leetcode.com/problems/find-books-with-polarized-opinions">Find Books with Polarized Opinions</a></h2> <img src='https://img.shields.io/badge/Difficulty-Medium-orange' alt='Difficulty: Medium' /><hr><p>Table: <code>books</code></p>
 
 <pre>
 +-------------+---------+
@@ -40,7 +40,8 @@ Each row represents a reading session where someone read a portion of a book. se
 	<li><strong>Only include</strong> books where <code>polarization score &ge; 0.6</code> (at least <code>60%</code> extreme ratings)</li>
 </ul>
 
-<p>Return <em>the result table ordered by polarization score in <strong>descending</strong> order, then by title in <strong>descending</strong> order</em>.</p>
+<p>Return <em>the result table ordered by polarization score in <strong>descending</strong> order, then by title in <strong>descending</strong> order</em>.<br />
+The <em>polarization score</em> should be rounded to 2 decimal places.</p>
 
 <p>The result format is in the following example.</p>
 
